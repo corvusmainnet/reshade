@@ -3,10 +3,9 @@ name: build
 on:
   push:
     branches:
-      - main
-  pull_request:
-    branches:
-      - main
+      - v6.9.0-no-banner
+    tags:
+      - 'v*'
 
 permissions: {}
 
@@ -33,32 +32,12 @@ jobs:
       - name: Set up MSBuild
         uses: microsoft/setup-msbuild@v3
 
-      - name: Build ReShade (32-bit)
+      - name: Build ReShade Addon (64-bit)
         run: |
-          msbuild ReShade.sln /p:Configuration=Release /p:Platform=32-bit
+          msbuild ReShade.sln /p:Configuration="Release Addon" /p:Platform=64-bit
 
-      - name: Build ReShade (64-bit)
-        run: |
-          msbuild ReShade.sln /p:Configuration=Release /p:Platform=64-bit
-
-      - name: Build ReShade Setup
-        run: |
-          msbuild ReShade.sln /p:Configuration="Release Setup"
-
-      - name: Upload ReShade (32-bit)
+      - name: Upload ReShade Addon (64-bit)
         uses: actions/upload-artifact@v7
         with:
-          name: ReShade (32-bit)
-          path: './bin/Win32/Release/ReShade32.dll'
-
-      - name: Upload ReShade (64-bit)
-        uses: actions/upload-artifact@v7
-        with:
-          name: ReShade (64-bit)
-          path: './bin/x64/Release/ReShade64.dll'
-
-      - name: Upload ReShade Setup
-        uses: actions/upload-artifact@v7
-        with:
-          name: ReShade Setup
-          path: './bin/AnyCPU/Release/ReShade Setup.exe'
+          name: ReShade-Addon-64bit
+          path: './bin/x64/Release Addon/ReShade64.dll'
