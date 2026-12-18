@@ -1,43 +1,37 @@
-name: build
-
 on:
-  push:
-    branches:
-      - v6.9.0-no-banner
-    tags:
-      - 'v*'
-
+push:
+branches:
+- v6.9.0-no-banner
+tags:
+- 'v*'
 permissions: {}
-
 jobs:
-  build:
-    runs-on: windows-latest
-
-    permissions:
-      contents: read
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-          submodules: true
-
-      - name: Set up Python
-        uses: actions/setup-python@v6
-        with:
-          python-version: '3.x'
-
-      - name: Set up MSBuild
-        uses: microsoft/setup-msbuild@v3
-
-      - name: Build ReShade Addon (64-bit)
-        run: |
-          msbuild ReShade.sln /p:Configuration="Release Addon" /p:Platform=64-bit
-
-      - name: Upload ReShade Addon (64-bit)
-        uses: actions/upload-artifact@v7
-        with:
-          name: ReShade-Addon-64bit
-          path: './bin/x64/Release Addon/ReShade64.dll'
+build:
+runs-on: windows-latest
+permissions:
+contents: read
+steps:
+- name: Checkout
+uses: actions/checkout@v4
+with:
+fetch-depth: 0
+persist-credentials: false
+submodules: recursive
+- name: Set up Python
+uses: actions/setup-python@v5
+with:
+python-version: '3.x'
+- name: Set up MSBuild
+uses: microsoft/setup-msbuild@v2
+- name: Set up NuGet
+uses: NuGet/setup-nuget@v2
+- name: Restore NuGet packages
+run: nuget restore ReShade.sln
+- name: Build ReShade Addon (64-bit)
+run: |
+msbuild ReShade.sln /p:Configuration="Release Addon" /p:Platform=64-bit
+- name: Upload ReShade Addon (64-bit)
+uses: actions/upload-artifact@v4
+with:
+name: ReShade-Addon-64bit
+path: './bin/x64/Release Addon/ReShade64.dll'
